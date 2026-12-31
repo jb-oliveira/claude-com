@@ -22,8 +22,9 @@ type geoscape struct {
 	lat, lon float64 // view centre; lon is relative to the sun when following
 	distance float64
 
-	rail  rail
-	hover int // rail button under the pointer, or -1
+	rail    rail
+	library library
+	hover   int // rail button under the pointer, or -1
 
 	dragging     bool
 	lastX, lastY float32
@@ -58,6 +59,14 @@ var speedKeys = []input.Key{input.Key0, input.Key1, input.Key2, input.Key3, inpu
 
 // update handles input and time. It returns false to go back to the menu.
 func (s *geoscape) update(dt float64, in *input.State, w, h float64) bool {
+	// The dossiers cover the globe and stop the clock while open.
+	if s.reading() {
+		if s.library.update(in, w) {
+			s.rail.close()
+		}
+		return true
+	}
+
 	kb, mouse := in.Keyboard(), in.Mouse()
 	if kb.JustPressed(input.KeyEscape) && !s.rail.close() {
 		s.dragging = false
@@ -133,6 +142,12 @@ func (s *geoscape) update(dt float64, in *input.State, w, h float64) bool {
 	return true
 }
 
+// reading reports whether the dossier screen is open.
+func (s *geoscape) reading() bool {
+	e, open := s.rail.panel()
+	return open && e.name == dossiersEntry
+}
+
 // toggleFollow switches camera mode without moving the current view.
 func (s *geoscape) toggleFollow() {
 	_, sunLon := geo.Subsolar(s.clock.Now())
@@ -159,6 +174,10 @@ func (s *geoscape) apply() {
 // draw paints the date and time controls over the globe.
 func (s *geoscape) draw(cc *gg.Context, f fonts, w, h float64) {
 	cc.ClearWithColor(gg.RGBA{})
+	if s.reading() {
+		s.library.draw(cc, f, w, h)
+		return
+	}
 
 	now := s.clock.Now()
 	cc.SetRGBA(0.04, 0.09, 0.12, 0.78)

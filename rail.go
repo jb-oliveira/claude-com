@@ -12,11 +12,13 @@ type railEntry struct {
 	icon        func(cc *gg.Context, x, y float64) // centred at x, y
 }
 
+const dossiersEntry = "DOSSIERS"
+
 var railEntries = []railEntry{
 	{"SCRAMBLE", "Send interceptors after unknown contacts.", iconArrow},
 	{"HAVENS", "Found and manage your hidden bases.", iconHexagon},
 	{"SIGNALS", "Activity reports and trend lines.", iconWave},
-	{"DOSSIERS", "Everything the Watch has learned.", iconFolder},
+	{dossiersEntry, "Everything the Watch has learned.", iconFolder},
 	{"PATRONS", "Who funds the Watch, and how much.", iconCoins},
 	{"SYSTEM", "Return to the main menu.", iconPower},
 }
